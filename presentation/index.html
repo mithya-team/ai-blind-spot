@@ -426,7 +426,7 @@ body[data-text=on] .tile{padding:1.05rem 1.4rem 1.15rem}
 .erow{position:absolute;right:0;top:calc(50% - 18.19rem + (5 - var(--n))*4.55rem + 5.95rem);translate:0 -50%;display:flex;gap:.55rem;align-items:center;
   opacity:0;transform:translateX(-1.5rem);transition:opacity .3s,transform .3s}
 .eco.on .erow{opacity:1;transform:none;transition:opacity .8s var(--ease) calc(.5s + (5 - var(--n))*.09s),transform 1s var(--ease) calc(.5s + (5 - var(--n))*.09s)}
-.erow::after{content:"";width:1.3rem;height:1px;background:rgba(255,255,255,.45);margin-left:.2rem}
+.erow:where(:has(.chip))::after{content:"";width:1.3rem;height:1px;background:rgba(255,255,255,.45);margin-left:.2rem}
 .erow em{display:none}
 button.chip:hover{transform:translateY(-.2rem)}
 .erow.chosen .chip:not(.pick){opacity:.38}
@@ -963,12 +963,12 @@ body[data-mode=notes] .npage{display:block;padding:28px 34px 60px;font-size:16px
       <div class="eco plain" data-only="7">
         <h2>Ecosystem and Choice Build the Agentic Enterprise</h2>
         <p class="say">No single organ runs the body. No single company owns the AI stack. Clients keep choice and control at every step.</p>
-        <div class="erow" style="--n:5"><em>Application &amp; Agents</em><button class="chip" type="button" title="SAP"><img src="assets/l-sap.webp" alt="SAP"></button><button class="chip" type="button" title="Microsoft"><img src="assets/l-microsoft.webp" alt="Microsoft"></button></div>
-        <div class="erow" style="--n:4"><em>Orchestration</em><button class="chip" type="button" title="Accenture"><img src="assets/l-accenture.webp" alt="Accenture"></button><button class="chip" type="button" title="EY"><img src="assets/l-ey.webp" alt="EY"></button><button class="chip" type="button" title="Cohere"><img src="assets/l-cohere.webp" alt="Cohere"></button><button class="chip" type="button" title="Capgemini"><img src="assets/l-capgemini.webp" alt="Capgemini"></button><button class="chip" type="button" title="Deloitte"><img src="assets/l-deloitte.webp" alt="Deloitte"></button></div>
-        <div class="erow" style="--n:3"><em>Language Models</em><button class="chip" type="button" title="OpenAI"><img src="assets/l-openai.webp" alt="OpenAI"></button><button class="chip" type="button" title="Cohere"><img src="assets/l-cohere.webp" alt="Cohere"></button><button class="chip" type="button" title="Gemini"><img src="assets/l-gemini.webp" alt="Gemini"></button><button class="chip" type="button" title="Amazon Bedrock"><img src="assets/l-bedrock.webp" alt="Amazon Bedrock"></button><button class="chip" type="button" title="Anthropic"><img src="assets/l-anthropic.webp" alt="Anthropic"></button></div>
+        <div class="erow" style="--n:5"><em>Application &amp; Agents</em><button class="chip" type="button" title="SAP"><img src="assets/l-sap.webp" alt="SAP"></button></div>
+        <div class="erow" style="--n:4"><em>Orchestration</em><button class="chip" type="button" title="Capgemini"><img src="assets/l-capgemini.webp" alt="Capgemini"></button></div>
+        <div class="erow" style="--n:3"><em>Language Models</em></div>
         <div class="erow" style="--n:2"><em>Context &amp; Connected Data</em><span class="chip ours" title="OpenText"><img src="assets/logo.svg" alt="OpenText"></span></div>
-        <div class="erow" style="--n:1"><em>Systems of Record</em><button class="chip" type="button" title="SAP"><img src="assets/l-sap.webp" alt="SAP"></button><button class="chip" type="button" title="Guidewire"><img src="assets/l-guidewire.webp" alt="Guidewire"></button><button class="chip" type="button" title="Salesforce"><img src="assets/l-salesforce.webp" alt="Salesforce"></button><button class="chip" type="button" title="Oracle"><img src="assets/l-oracle.webp" alt="Oracle"></button><button class="chip" type="button" title="Workday"><img src="assets/l-workday.webp" alt="Workday"></button></div>
-        <div class="erow" style="--n:0"><em>Infrastructure</em><button class="chip" type="button" title="Google Cloud"><img src="assets/l-googlecloud.webp" alt="Google Cloud"></button><button class="chip" type="button" title="Azure"><img src="assets/l-azure.webp" alt="Azure"></button><button class="chip" type="button" title="AWS"><img src="assets/l-aws.webp" alt="AWS"></button></div>
+        <div class="erow" style="--n:1"><em>Systems of Record</em><button class="chip" type="button" title="SAP"><img src="assets/l-sap.webp" alt="SAP"></button></div>
+        <div class="erow" style="--n:0"><em>Infrastructure</em><button class="chip" type="button" title="AWS"><img src="assets/l-aws.webp" alt="AWS"></button></div>
       </div>
 
       <div class="tower">
