@@ -49,7 +49,7 @@ img{display:block}
 b,strong{font-weight:700}
 
 /* ---------- scenes: one paged presentation ----------
-   Every scene fills the screen and plays in steps. The Read / Present switch only adds or removes the extra text. */
+   Every scene fills the screen and plays in steps. Read mode adds the extra text. */
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .scene{position:fixed;inset:0;--z:0;--zz:0;visibility:hidden;transition:visibility 0s .8s}
 .scene.live{visibility:visible;z-index:2;transition:none;animation:arrive .8s var(--io) both}
@@ -82,14 +82,11 @@ body[data-theme=dark] .brand .lc,body[data-theme=light] .brand .lw{opacity:0}
 body{--bgc:#04104A}
 body[data-theme=light]{--fg:var(--ink);--bgc:#fff}
 .tools{position:fixed;z-index:50;right:3.2rem;top:2rem;display:flex;align-items:center;gap:.6rem;color:var(--fg);transition:color .6s,opacity .6s}
-.sw{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:.28rem;border-radius:9rem;font-size:1rem;font-weight:600;letter-spacing:-.01em;
+.sw{display:flex;padding:.28rem;border-radius:9rem;font-size:1rem;font-weight:600;letter-spacing:-.01em;
   border:1px solid color-mix(in srgb,var(--fg) 28%,transparent);background:color-mix(in srgb,var(--fg) 7%,transparent);
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:border-color .6s,background .6s}
-.sw::before{content:"";position:absolute;left:.28rem;top:.28rem;bottom:.28rem;width:calc(50% - .28rem);border-radius:9rem;background:var(--fg);
-  transition:transform .5s var(--ease),background .6s}
-body[data-text=off] .sw::before{transform:translateX(100%)}
-.sw span{position:relative;padding:.5rem 1.15rem;text-align:center;transition:color .4s}
-body[data-text=on] .sw .s-read,body[data-text=off] .sw .s-pres{color:var(--bgc)}
+.sw button{padding:.5rem 1.05rem;border-radius:9rem;white-space:nowrap;transition:color .25s,background .25s}
+.sw button[aria-pressed=true]{background:var(--fg);color:var(--bgc)}
 .ib{flex:none;width:2.6rem;height:2.6rem;border-radius:50%;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--fg) 28%,transparent);
   background:color-mix(in srgb,var(--fg) 7%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:background .3s,border-color .6s,opacity .3s}
 .ib:hover{background:color-mix(in srgb,var(--fg) 18%,transparent)}
@@ -630,7 +627,7 @@ body[data-mode=notes] .npage{display:block;padding:28px 34px 60px;font-size:16px
   .rail,.tools .ib,.hint{display:none}
   .bar{display:block}
   .tools{right:3.4rem;top:2.75rem}
-  .sw{font-size:1.25rem}.sw span{padding:.55rem 1.2rem}
+  .sw{font-size:1.15rem}.sw button{padding:.65rem .75rem}
   .navb{right:2.6rem;bottom:2.2rem;font-size:1.3rem}
   .navb .ib{width:3.7rem;height:3.7rem}.navb .ib svg{width:1.5rem;height:1.5rem}
   .say{font-size:1.85rem;max-width:none;margin-top:1.6rem}
@@ -769,7 +766,7 @@ body[data-mode=notes] .npage{display:block;padding:28px 34px 60px;font-size:16px
 }
 </style>
 </head>
-<body data-mode="deck" data-text="on" data-theme="dark">
+<body data-mode="read" data-text="on" data-theme="dark">
 
 <a class="brand" href="#open" aria-label="OpenText">
   <img class="lw" src="assets/logo-white.svg" alt="">
@@ -778,7 +775,11 @@ body[data-mode=notes] .npage{display:block;padding:28px 34px 60px;font-size:16px
 <div class="bar"></div>
 <nav class="rail" aria-label="Chapters"></nav>
 <div class="tools">
-  <button class="sw" type="button" role="switch" aria-checked="false" aria-label="Presenting view (hides the reading text)" title="Switch between reading and presenting (P)"><span class="s-read">Read</span><span class="s-pres">Present</span></button>
+  <div class="sw" role="group" aria-label="Presentation mode">
+    <button type="button" data-view="read" aria-pressed="true">Read</button>
+    <button type="button" data-view="present" aria-pressed="false">Present</button>
+    <button type="button" data-view="present-loop" aria-pressed="false" title="Play every step, then repeat the presentation">Present Loop</button>
+  </div>
   <button class="ib b-notes" type="button" aria-label="Speaker notes" title="Speaker notes (N)"><svg viewBox="0 0 20 20"><path d="M4 3.5h12v10H9.5L6 16.5v-3H4z"/><path d="M7 7h6M7 10h4"/></svg></button>
   <button class="ib b-full" type="button" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 20 20"><path d="M3.5 7.5v-4h4M16.5 7.5v-4h-4M3.5 12.5v4h4M16.5 12.5v4h-4"/></svg></button>
 </div>
@@ -1308,9 +1309,23 @@ function count(el) {
   const to = +el.dataset.to, dec = +el.dataset.dec || 0, t0 = performance.now(), dur = 1500;
   const fmt = v => el.dataset.fmt ? Math.round(v).toLocaleString('en-US') : v.toFixed(dec);
   cancelAnimationFrame(el._raf);
-  const tick = t => { const k = clamp((t - t0 - 250) / dur); el.textContent = fmt(to * (1 - Math.pow(1 - k, 3))); if (k < 1) el._raf = requestAnimationFrame(tick); };
-  el.textContent = fmt(0); el._raf = requestAnimationFrame(tick);
-  clearTimeout(el._to); el._to = setTimeout(() => { el.textContent = fmt(to); }, dur + 900);        // lands on the figure even if frames are paused
+  clearTimeout(el._to);
+  el.setAttribute('data-animating', '');
+  const finish = () => {
+    cancelAnimationFrame(el._raf);
+    clearTimeout(el._to);
+    el.textContent = fmt(to);
+    el.removeAttribute('data-animating');
+  };
+  const tick = t => {
+    const k = clamp((t - t0 - 250) / dur);
+    if (k === 1) { finish(); return; }
+    el.textContent = fmt(to * (1 - Math.pow(1 - k, 3)));
+    el._raf = requestAnimationFrame(tick);
+  };
+  el.textContent = fmt(0);
+  el._raf = requestAnimationFrame(tick);
+  el._to = setTimeout(finish, dur + 900);  // land on the figure even if frames are paused
 }
 function turn(e, on) { if (on && !e.classList.contains('on')) $$('.n[data-to]', e).forEach(count); e.classList.toggle('on', on); }
 function setStep(s, n) {
@@ -1319,7 +1334,7 @@ function setStep(s, n) {
   $$('[data-at]', s.el).forEach(e => turn(e, n >= +e.dataset.at));
   $$('[data-only]', s.el).forEach(e => { const [a, b] = e.dataset.only.split('-').map(Number); turn(e, n >= a && n <= (b === undefined ? a : b)); });
   hooks[s.id] && hooks[s.id](n, prev, s);
-  if (s.i === cur) paintNotes();
+  if (s.i === cur) { paintNotes(); scheduleLoop(); }
 }
 const mk = (parent, cls, vars) => { const e = document.createElement('span'); e.className = cls; for (const k in vars || {}) e.style.setProperty(k, vars[k]); parent.appendChild(e); return e; };
 
@@ -1403,11 +1418,12 @@ function hop(a, b) {                                   // a < 0: the ball drops 
     ball.style.setProperty('--cx', ix.toFixed(4)); ball.style.setProperty('--cy', ix.toFixed(4));
     ball.style.setProperty('--ch', (h - dip * (1 - air)).toFixed(3)); ball.style.setProperty('--sy', sy.toFixed(3));
     bsh.style.setProperty('--sho', (over ? near * .6 : 0).toFixed(3)); bsh.style.setProperty('--shs', (.55 + near * .45).toFixed(3)); bsh.style.setProperty('--dip', dip.toFixed(3));
-    if (t < end) lad.raf = requestAnimationFrame(frame);
+    if (t < end) lad.raf = requestAnimationFrame(frame); else stairs.removeAttribute('data-animating');
   };
   still ? frame(t0 + end * 1000) : (lad.raf = requestAnimationFrame(frame));
 }
 hooks.ladder = (n, prev) => {
+  stairs.toggleAttribute('data-animating', n >= 1);
   if (n < 1) { ladStop(); lad.at = -1; ladLook(n); ball.classList.remove('in'); bsh.style.setProperty('--sho', 0); return; }
   const from = lad.at, to = n - 1; lad.at = to;
   if (from < 0 && prev < 0) { ladStop(); ladLook(0); lad.tm = setTimeout(() => hop(-1, to), still ? 0 : 950); }    // let the rungs arrive first
@@ -1448,11 +1464,13 @@ function tweenZ(to, ms, done) {
 }
 
 /* ---------- chrome ---------- */
-const rail = $('.rail'), hint = $('.hint'), notes = $('.notes'), index = $('.index'), sw = $('.sw');
+const rail = $('.rail'), hint = $('.hint'), notes = $('.notes'), index = $('.index'), modeButtons = $$('.sw button');
+const LOOP_HOLD_MS = 5000;
+let loopTimer;
 S.forEach(s => {
   if (s.rail) { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `<span>${s.title}</span>`; b.onclick = () => go(s.i, 0); rail.appendChild(b); s.dot = b; }
   const ib = document.createElement('button'); ib.type = 'button'; ib.innerHTML = `<em>${String(s.i + 1).padStart(2, '0')}</em>${s.title}`;
-  ib.onclick = () => { index.classList.remove('open'); go(s.i, 0); }; $('.grid', index).appendChild(ib); s.ib = ib;
+  ib.onclick = () => { setPanel(index, false); go(s.i, 0); }; $('.grid', index).appendChild(ib); s.ib = ib;
 });
 function paint() {
   const s = S[cur];
@@ -1463,8 +1481,8 @@ function paint() {
   done += Math.max(0, s.step);
   body.style.setProperty('--prog', (done / (TOTAL - 1)).toFixed(4));
   $('.navb .count').textContent = `${String(cur + 1).padStart(2, '0')} / ${String(S.length).padStart(2, '0')}`;
-  $('.b-back').disabled = done === 0; $('.b-next').disabled = done >= TOTAL - 1;
-  const q = body.dataset.text === 'off' ? '?present' : '', h = '#' + s.id + (s.step > 0 ? '.' + s.step : '');
+  $('.b-back').disabled = done === 0; $('.b-next').disabled = done >= TOTAL - 1 && body.dataset.mode !== 'present-loop';
+  const q = body.dataset.mode === 'read' ? '' : '?' + body.dataset.mode, h = '#' + s.id + (s.step > 0 ? '.' + s.step : '');
   if (location.hash !== h || location.search !== q) history.replaceState(null, '', location.pathname + q + h);
   tell();
 }
@@ -1498,6 +1516,7 @@ $('.notes .pop').onclick = () => { pop = window.open(location.pathname + '?notes
 
 /* ---------- moving through the story ---------- */
 function show(i, step) {
+  clearTimeout(loopTimer);
   cur = i; const s = S[i];
   S.forEach(x => x.el.classList.toggle('live', x.i === i));
   setStep(s, -1); if (s.id === 'open') setZ(0);
@@ -1510,7 +1529,7 @@ function next() {
   else if (cur < S.length - 1) {
     if (s.id === 'open' && !still) { busy = true; tweenZ(1, 1500, () => { busy = false; show(cur + 1, 0); }); const t = setInterval(() => { paint(); if (!busy) clearInterval(t); }, 80); }
     else show(cur + 1, 0);
-  }
+  } else if (body.dataset.mode === 'present-loop') show(0, 0);
 }
 function back() {
   if (busy) return; const s = S[cur];
@@ -1520,10 +1539,32 @@ function go(i, step) {
   if (busy) return;
   if (i === cur) { setStep(S[i], step); paint(); } else show(i, step);
 }
-/* The switch: the same scenes and steps either way; "Read" adds the sentences for someone going through it alone. */
-function setText(on, quiet) {
-  body.dataset.text = on ? 'on' : 'off'; sw.setAttribute('aria-checked', String(!on));
-  if (!quiet) { paint(); on ? hint.classList.remove('show') : showHint(); }
+/* Start a fresh hold after each build. Ambient effects repeat throughout a scene. */
+function scheduleLoop() {
+  clearTimeout(loopTimer);
+  const scene = S[cur];
+  if (body.dataset.mode !== 'present-loop' || scene.step < 0 || busy || document.hidden ||
+      notes.classList.contains('open') || index.classList.contains('open')) return;
+
+  function waitForBuild() {
+    const moving = scene.el.querySelector('[data-animating]') || scene.el.getAnimations({ subtree: true }).some(a =>
+      (a.pending || a.playState === 'running') && Number.isFinite(a.effect.getComputedTiming().endTime));
+    loopTimer = moving ? setTimeout(waitForBuild, 100) : setTimeout(next, LOOP_HOLD_MS);
+  }
+  waitForBuild();
+}
+function setPanel(panel, open = !panel.classList.contains('open')) {
+  if (panel.classList.contains('open') === open) return;
+  panel.classList.toggle('open', open);
+  scheduleLoop();
+}
+function setMode(mode, quiet) {
+  const reading = mode === 'read';
+  body.dataset.mode = mode;
+  body.dataset.text = reading ? 'on' : 'off';
+  modeButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === mode)));
+  if (!quiet) { paint(); reading ? hint.classList.remove('show') : showHint(); }
+  scheduleLoop();
 }
 const fullScreen = () => { const d = document.documentElement;
   document.fullscreenElement ? document.exitFullscreen() : d.requestFullscreen && d.requestFullscreen().catch(() => {}); };
@@ -1539,23 +1580,24 @@ if (NOTESWIN) {
   return;
 }
 
-sw.onclick = () => setText(body.dataset.text === 'off');
-$('.b-notes').onclick = () => notes.classList.toggle('open');
+modeButtons.forEach(b => { b.onclick = () => setMode(b.dataset.view); });
+document.addEventListener('visibilitychange', scheduleLoop);
+$('.b-notes').onclick = () => setPanel(notes);
 $('.b-full').onclick = fullScreen;
 $('.b-back').onclick = back; $('.b-next').onclick = next;
-$('.notes .x').onclick = () => notes.classList.remove('open');
-$('.navb .count').onclick = () => index.classList.toggle('open');
-index.addEventListener('click', e => { if (e.target === index) index.classList.remove('open'); });
+$('.notes .x').onclick = () => setPanel(notes, false);
+$('.navb .count').onclick = () => setPanel(index);
+index.addEventListener('click', e => { if (e.target === index) setPanel(index, false); });
 $('.cue').textContent = matchMedia('(pointer:coarse)').matches ? 'Swipe or tap' : 'Scroll or press →';
 
 /* Keys. Escape only closes what is open on top; the browser uses it to leave full screen, and it never changes the view. */
 addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key;
-  if (k === 'Escape') { index.classList.contains('open') ? index.classList.remove('open') : notes.classList.remove('open'); return; }
-  if (k === 'n' || k === 'N') { notes.classList.toggle('open'); return; }
-  if (k === 'g' || k === 'G') { index.classList.toggle('open'); return; }
-  if (k === 'p' || k === 'P') { setText(body.dataset.text === 'off'); return; }
+  if (k === 'Escape') { index.classList.contains('open') ? setPanel(index, false) : setPanel(notes, false); return; }
+  if (k === 'n' || k === 'N') { setPanel(notes); return; }
+  if (k === 'g' || k === 'G') { setPanel(index); return; }
+  if (k === 'p' || k === 'P') { setMode(body.dataset.mode === 'read' ? 'present' : 'read'); return; }
   if (k === 'f' || k === 'F') { fullScreen(); return; }
   if (index.classList.contains('open')) return;
   if (['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter'].includes(k)) { if ((k === 'Enter' || k === ' ') && within(e, 'button,a')) return; e.preventDefault(); next(); }
@@ -1601,8 +1643,9 @@ $('.brand').onclick = e => { e.preventDefault(); go(0, 0); };
 /* ---------- start ---------- */
 const [hid, hstep] = location.hash.slice(1).split('.');
 const start = byId[hid] ? byId[hid].i : 0, startStep = Math.min(+hstep || 0, S[start].steps);
-setZ(0); setText(!qs.has('present'), true); show(start, startStep);
-if (qs.has('present')) showHint(6000);
+const initialMode = qs.has('present-loop') ? 'present-loop' : qs.has('present') ? 'present' : 'read';
+setZ(0); setMode(initialMode, true); show(start, startStep);
+if (initialMode !== 'read') showHint(6000);
 })();
 </script>
 </body>

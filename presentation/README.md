@@ -1,6 +1,6 @@
 # OpenText story: interactive presentation
 
-A redesign of OpenText's messaging deck ("The path to the Agentic Enterprise", Nov 2026) as one paged web presentation that serves two uses: a presenter leading it, and a link sent to people who go through it alone.
+A redesign of OpenText's messaging deck ("The path to the Agentic Enterprise", Nov 2026) as a paged web presentation for readers, presenters and unattended playback.
 
 - **Open it:** `presentation/index.html` (one HTML file plus `assets/`, no build step). Inter loads from Google Fonts and falls back to system fonts offline.
 - **Source material:** the deck itself and a transcript of its slides and speaker notes (`SOURCE-DIGEST.md`) are kept out of this public repo, like the other client source files. Ask the team for them.
@@ -9,21 +9,22 @@ A redesign of OpenText's messaging deck ("The path to the Agentic Enterprise", N
 
 ## One presentation, with or without the reading text
 
-The scenes, steps and layouts are the same for both uses. The **Read / Present** switch at the top right only adds or removes the extra sentences.
+Choose a mode at the top right. All three use the same scenes and steps.
 
-| | Read (default) | Present |
+| Mode | Playback | Direct link |
 |---|---|---|
-| For | A link sent to someone | A presenter on a screen |
-| Words | Headline plus a sentence or two taken from the speaker notes | Headline only |
-| Open with | the plain URL | the switch, `P`, or `?present` in the URL |
-| Controls | always visible | step aside after a few seconds without the pointer moving |
+| Read | Move through the deck manually with extra reading text. | Plain URL |
+| Present | Advance manually with the reading text hidden. | `?present` |
+| Present Loop | Play every step automatically with the reading text hidden, then repeat from the opening. | `?present-loop` |
 
-**Moving through it (either view):** `→` `←`, `Space`, a click or tap (the left fifth of the screen goes back), a swipe, a scroll (one gesture is one step), or the arrows at the bottom right. Nothing scrolls as a long page.
+Present Loop holds each step for five seconds after its reveals, counters and transitions finish. Ambient motion continues during the hold. Opening speaker notes or the scene list pauses playback, as does switching to another tab. Playback resumes with a fresh hold when you return. Choose Read or Present to stop looping.
 
-Other keys: `N` speaker notes, `G` all scenes, `F` full screen, `P` the switch, `Home` / `End` jump to the ends. `Esc` only closes the notes or the scene list; it never changes the view (the browser also uses it to leave full screen).
+You can move through the deck in any mode using `→`, `←`, `Space`, the bottom-right arrows, a click or tap (the left fifth goes back), a swipe, or a scroll. In Present Loop, moving manually starts the timing for the new step.
+
+Other keys: `N` speaker notes, `G` all scenes, `F` full screen, `P` toggle reading text, `Home` / `End` jump to the ends. `Esc` only closes the notes or the scene list; it never changes the view (the browser also uses it to leave full screen).
 
 - **Notes in their own window:** open the notes (`N`) and choose "Open in a separate window". It follows the presentation, shows the next scene, a clock and a timer, and its arrow keys drive the presentation.
-- **Deep links:** `#gap`, `#stack.5`, `#ladder.3` (scene, then step). The address keeps `?present` when presenting, so a copied link opens the same way.
+- **Deep links:** `#gap`, `#stack.5`, `#ladder.3` (scene, then step). The address keeps the selected mode and step, for example `?present-loop#stack.5`.
 
 ## The story (15 scenes)
 
@@ -57,7 +58,7 @@ Things people can touch: the partner logos (pick one per layer), the ladder rung
 ## Where things live in `index.html`
 
 - **Scenes:** one `<section class="scene">` each, in story order. `data-steps` is the number of steps after the first. Children with `data-at="n"` appear from step n on; `data-only="n"` (or `"a-b"`) only at those steps.
-- **Reading text:** elements with class `say` or `ro` are hidden when the switch is on Present (`body[data-text=off]`).
+- **Reading text:** elements with class `say` or `ro` are hidden in both presentation modes (`body[data-text=off]`).
 - **Speaker notes:** the `NOTES` object at the top of the script, word for word from the deck. A leading `n|` ties a line to step n. `[LOCALIZE ...]` cues live here only and never appear on screen.
 - **Numbers that count up:** `<span class="n" data-to="88">`.
 - **Sizing:** `1rem` is 1% of a 16:9 stage, so everything scales from a laptop to 4K. Upright screens use the block under `@media (max-aspect-ratio:4/5)`.
